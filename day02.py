@@ -1,7 +1,6 @@
 """Advent of Code 2026 Day 2 Solution."""
 
-from get_input import get_input, line_parser
-import itertools
+from get_input import get_input
 import collections
 
 

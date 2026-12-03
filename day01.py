@@ -9,9 +9,9 @@ def part1(ids, reverse=True):
     counts = sorted(counts.items(), key=lambda x: x[1], reverse=reverse)
     return counts[0][0] * counts[1][0] * counts[2][0]
 
+
 def part2(lines):
     return part1(lines, reverse=False)
-
 
 
 TEST_INPUT = '''
