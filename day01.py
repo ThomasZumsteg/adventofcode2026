@@ -1,17 +1,20 @@
 """Advent of Code 2026 Day 1 Solution."""
 
-from get_input import get_input, line_parser
 from collections import Counter
+from heapq import nlargest, nsmallest
+from math import prod
+
+from get_input import get_input, line_parser
 
 
-def part1(ids, reverse=True):
+def part1(ids, pick=nlargest):
+    # Product of the three ids with the highest (or lowest) counts
     counts = Counter(ids)
-    counts = sorted(counts.items(), key=lambda x: x[1], reverse=reverse)
-    return counts[0][0] * counts[1][0] * counts[2][0]
+    return prod(pick(3, counts, key=counts.__getitem__))
 
 
-def part2(lines):
-    return part1(lines, reverse=False)
+def part2(ids):
+    return part1(ids, pick=nsmallest)
 
 
 TEST_INPUT = '''

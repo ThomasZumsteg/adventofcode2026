@@ -1,40 +1,41 @@
 """Advent of Code 2026 Day 3 Solution."""
 
 from get_input import get_input
-import itertools
+from itertools import combinations
 
 
-def squares(mapping):
-    trees = [k for k, v in mapping.items() if v == '#']
-    # For each pair of trees, check if they are the corners of a square
-    # AB, AC, AD, BA, BC, BD, CA, CB, CD, DA, DB, DC
-    for a, b in itertools.permutations(trees, 2):
-        vec = (a - b) * 1j  # Rotate 90 degrees
-        c, d = a + vec, b + vec
-        if mapping.get(c) != '#' or mapping.get(d) != '#':
+def count_squares(trees, axis_only=False):
+    # For each pair a < b, build the square on one side of edge ab. Requiring a
+    # to be the smallest corner counts each square exactly once.
+    points = sorted(trees)
+    count = 0
+    for (ar, ac), (br, bc) in combinations(points, 2):
+        if axis_only and ar != br and ac != bc:
             continue
-        yield tuple(sorted(set([a, b, c, d]), key=lambda x: (x.real, x.imag)))
-
-
-def part1(mapping):
-    seen = set()
-    for square in squares(mapping):
-        # Grid aligned squares are only on two rows and two columns
-        if len(set(s.real for s in square)) != 2 or len(set(s.imag for s in square)) != 2:
+        dr, dc = bc - ac, ar - br  # edge ab rotated 90 degrees
+        c = (ar + dr, ac + dc)
+        d = (br + dr, bc + dc)
+        if not (c >= (ar, ac) and d >= (ar, ac) and c in trees and d in trees):
             continue
-        seen.add(square)
-    return len(seen)
+        count += 1
+    return count
 
 
-def part2(mapping):
-    return len(set(squares(mapping)))
+def part1(trees):
+    # Grid aligned squares have an edge that is purely horizontal or vertical
+    return count_squares(trees, axis_only=True)
+
+
+def part2(trees):
+    return count_squares(trees)
 
 
 def parse(lines):
     return {
-        complex(r, c): char
+        (r, c)
         for r, row in enumerate(lines.strip().split('\n'))
         for c, char in enumerate(row)
+        if char == '#'
     }
 
 
